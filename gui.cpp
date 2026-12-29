@@ -1,94 +1,154 @@
 #include "raylib.h"
-#include <cmath>
-#include <cstdio>
 #include <string>
+
 using namespace std;
 
-string fmt(double v) {
-    if (isnan(v) || isinf(v)) return "Error";
-    char b[32]; snprintf(b, 32, "%.6g", v);
-    return b;
-}
+const int SIZE = 24;
+const int COLORS = 9;
 
-double calc(double a, double b, char op) {
-    if (op == '+') return a + b;
-    if (op == '-') return a - b;
-    if (op == '*') return a * b;
-    return (b == 0) ? NAN : a / b;
+Color getColor(int code) {
+    switch (code) {
+        case 0: return Color{92, 168, 232, 255};
+        case 1: return Color{255, 224, 70, 255};
+        case 2: return Color{248, 250, 255, 255};
+        case 3: return Color{210, 62, 62, 255};
+        case 4: return Color{245, 228, 192, 255};
+        case 5: return Color{138, 82, 42, 255};
+        case 6: return Color{112, 224, 245, 255};
+        case 7: return Color{76, 175, 80, 255};
+        case 8: return Color{40, 128, 56, 255};
+        default: return BLACK;
+    }
 }
 
 int main() {
-    InitWindow(380, 500, "Calculator");
-    SetTargetFPS(60);
+    string title = "SUNNY PIXEL HOUSE";
+    string theme = "Theme: Cozy Landscape (24x24 Color-by-Number)";
+    string name = "Afnan Ahmad Khan";
+    string roll = "260201049";
+    string section = "CS-07(A)";
+    string card = "Card #01";
 
-    const char* keys[20] = {
-        "C","sqrt","tan","log", "SHF","/","*","-",
-        "7","8","9","+",       "4","5","6","=",
-        "1","2","3","0"
+    string names[COLORS] = {
+        "Sky Blue", "Sun Yellow", "Cloud White",
+        "Roof Red", "Wall Cream", "Door Brown",
+        "Window Cyan", "Grass Green", "Tree Green"
     };
 
-    string scr = "0";
-    double a = 0; char op = 0;
-    bool hasB = false, done = false, shift = false;
+    int grid[SIZE][SIZE] = {
+        {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,0,0},
+        {0,0,2,2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,0},
+        {0,2,2,2,2,2,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,0},
+        {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,0},
+        {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,0,0},
+        {0,0,0,0,0,0,0,0,0,3,3,0,0,0,0,0,0,0,0,0,0,0,0,0},
+        {0,0,0,0,0,0,0,0,3,3,3,3,0,0,0,0,0,0,0,0,0,0,0,0},
+        {0,0,0,0,0,0,0,3,3,3,3,3,3,0,0,0,0,0,0,0,0,0,0,0},
+        {0,0,0,0,0,0,3,3,3,3,3,3,3,3,0,0,0,0,0,8,8,0,0,0},
+        {0,0,0,0,0,3,3,3,3,3,3,3,3,3,3,0,0,0,8,8,8,8,0,0},
+        {0,0,0,0,3,3,3,3,3,3,3,3,3,3,3,3,0,8,8,8,8,8,8,0},
+        {0,0,0,3,3,3,3,3,3,3,3,3,3,3,3,3,3,8,8,8,8,8,8,0},
+        {0,0,0,0,4,4,4,4,4,4,4,4,4,4,4,4,0,8,8,8,8,8,8,0},
+        {0,0,0,0,4,4,4,4,4,4,4,4,4,4,4,4,0,0,8,8,8,8,0,0},
+        {0,0,0,0,4,6,6,4,4,4,4,4,4,6,6,4,0,0,0,5,5,0,0,0},
+        {0,0,0,0,4,6,6,4,4,4,4,4,4,6,6,4,0,0,0,5,5,0,0,0},
+        {0,0,0,0,4,4,4,4,4,5,5,4,4,4,4,4,0,0,0,5,5,0,0,0},
+        {0,0,0,0,4,4,4,4,4,5,5,4,4,4,4,4,0,0,0,5,5,0,0,0},
+        {0,0,0,0,4,4,4,4,4,5,5,4,4,4,4,4,0,0,0,5,5,0,0,0},
+        {0,0,0,0,4,4,4,4,4,5,5,4,4,4,4,4,0,0,0,5,5,0,0,0},
+        {7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7},
+        {7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7},
+        {7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7},
+        {7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7}
+    };
+
+    int count[COLORS] = {0};
+    for (int r = 0; r < SIZE; r++) {
+        for (int c = 0; c < SIZE; c++) {
+            count[grid[r][c]]++;
+        }
+    }
+
+    int totalCells = SIZE * SIZE;
+    int artworkPixels = 0;
+    int colorsUsed = 0;
+    for (int i = 0; i < COLORS; i++) {
+        if (count[i] > 0) colorsUsed++;
+        if (i != 0) artworkPixels += count[i];
+    }
+
+    Color bg = Color{20, 26, 40, 255};
+    Color box = Color{30, 38, 56, 255};
+    Color line = Color{220, 230, 245, 255};
+    Color gold = Color{255, 224, 70, 255};
+
+    InitWindow(900, 688, "Sunny Pixel House");
+    SetTargetFPS(60);
+
+    Font font = LoadFontEx("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 32, 0, 0);
+    if (font.texture.id == 0) {
+        font = GetFontDefault();
+    } else {
+        SetTextureFilter(font.texture, TEXTURE_FILTER_BILINEAR);
+    }
 
     while (!WindowShouldClose()) {
-        Vector2 m = GetMousePosition();
-        bool click = IsMouseButtonPressed(MOUSE_LEFT_BUTTON);
-
-        for (int i = 0; i < 20; i++) {
-            Rectangle r = {15.0f + (i % 4) * 88, 115.0f + (i / 4) * 72, 80, 62};
-            if (!(click && CheckCollisionPointRec(m, r))) continue;
-            string k = keys[i];
-
-            if (k == "SHF") { shift = !shift; continue; }
-            if (k.size() == 1 && isdigit(k[0])) {
-                scr = (done || scr == "0" || scr == "Error") ? k : scr + k;
-                if (op) hasB = true;
-                done = false;
-            } else if (k == "C") {
-                scr = "0"; a = op = 0; hasB = done = shift = false;
-            } else if (k == "+" || k == "-" || k == "*" || k == "/") {
-                if (scr == "Error") scr = "0";
-                if (!op) { a = stod(scr); op = k[0]; scr += op; hasB = false; }
-                else if (hasB) {
-                    a = calc(a, stod(scr.substr(scr.rfind(op) + 1)), op);
-                    op = k[0]; scr = fmt(a) + op; hasB = false;
-                } else { op = k[0]; scr.back() = op; }
-                done = false;
-            } else if (k == "sqrt" || k == "sin" || k == "tan" || k == "log") {
-                double x = stod(scr), res = NAN;
-                if (k == "sqrt") res = shift ? x * x : (x < 0 ? NAN : sqrt(x));
-                if (k == "sin")  res = shift ? asin(x) : sin(x);
-                if (k == "tan")  res = shift ? atan(x) : tan(x);
-                if (k == "log")  res = shift ? pow(10.0, x) : (x <= 0 ? NAN : log10(x));
-                scr = fmt(res); a = op = 0; hasB = false; done = true; shift = false;
-            } else if (k == "=") {
-                if (op && hasB) scr = fmt(calc(a, stod(scr.substr(scr.rfind(op) + 1)), op));
-                a = op = 0; hasB = false; done = true;
-            }
-        }
-
         BeginDrawing();
-        ClearBackground(WHITE);
-        DrawRectangle(15, 15, 350, 85, LIGHTGRAY);
-        DrawRectangleLines(15, 15, 350, 85, BLACK);
-        DrawText(scr.c_str(), 25, 42, scr.size() > 13 ? 24 : 34, BLACK);
+        ClearBackground(bg);
 
-        for (int i = 0; i < 20; i++) {
-            Rectangle r = {15.0f + (i % 4) * 88, 115.0f + (i / 4) * 72, 80, 62};
-            string lbl = keys[i];
-            if (shift) {
-                if (lbl == "sqrt") lbl = "x^2";
-                else if (lbl == "sin") lbl = "asin";
-                else if (lbl == "tan") lbl = "atan";
-                else if (lbl == "log") lbl = "10^x";
+        DrawRectangleLines(15, 15, 870, 658, line);
+
+        DrawRectangle(30, 30, 840, 70, box);
+        DrawRectangleLines(30, 30, 840, 70, line);
+        DrawTextEx(font, title.c_str(), Vector2{50, 38}, 30, 1, WHITE);
+        DrawTextEx(font, theme.c_str(), Vector2{50, 72}, 18, 1, LIGHTGRAY);
+
+        DrawRectangle(30, 115, 500, 500, box);
+        DrawRectangleLines(30, 115, 500, 500, line);
+        DrawTextEx(font, "24x24 PIXEL CANVAS", Vector2{180, 123}, 18, 1, LIGHTGRAY);
+
+        int cell = 19;
+        for (int r = 0; r < SIZE; r++) {
+            for (int c = 0; c < SIZE; c++) {
+                int x = 52 + c * cell;
+                int y = 148 + r * cell;
+                DrawRectangle(x, y, cell, cell, getColor(grid[r][c]));
+                DrawRectangleLines(x, y, cell, cell, Color{40, 50, 70, 255});
             }
-            bool active = (keys[i] == string("SHF") && shift);
-            DrawRectangleRec(r, active ? DARKGRAY : (CheckCollisionPointRec(m, r) ? GRAY : LIGHTGRAY));
-            DrawRectangleLinesEx(r, 1, BLACK);
-            DrawText(lbl.c_str(), (int)r.x + 12, (int)r.y + 20, 19, active ? WHITE : BLACK);
         }
+
+        DrawRectangle(545, 115, 325, 500, box);
+        DrawRectangleLines(545, 115, 325, 500, line);
+        DrawTextEx(font, "COLOR LEGEND", Vector2{565, 126}, 18, 1, LIGHTGRAY);
+
+        for (int i = 0; i < COLORS; i++) {
+            int y = 165 + i * 37;
+            DrawRectangle(565, y, 24, 24, getColor(i));
+            DrawRectangleLines(565, y, 24, 24, WHITE);
+
+            string label = to_string(i) + " - " + names[i];
+            string px = to_string(count[i]) + " px";
+            DrawTextEx(font, label.c_str(), Vector2{602, (float)(y + 2)}, 18, 1, WHITE);
+            DrawTextEx(font, px.c_str(), Vector2{788, (float)(y + 2)}, 18, 1, gold);
+        }
+
+        DrawLine(565, 508, 850, 508, line);
+        DrawTextEx(font, ("Total Cells: " + to_string(totalCells)).c_str(), Vector2{565, 520}, 18, 1, WHITE);
+        DrawTextEx(font, ("Artwork Pixels (1-8): " + to_string(artworkPixels)).c_str(), Vector2{565, 548}, 18, 1, WHITE);
+        DrawTextEx(font, ("Colors Used: " + to_string(colorsUsed) + " (0-8)").c_str(), Vector2{565, 576}, 18, 1, WHITE);
+
+        DrawRectangle(30, 628, 840, 34, box);
+        DrawRectangleLines(30, 628, 840, 34, line);
+        string footer = "Student: " + name + "  |  Roll No: " + roll + "  |  Section: " + section;
+        DrawTextEx(font, footer.c_str(), Vector2{50, 636}, 18, 1, LIGHTGRAY);
+        DrawTextEx(font, card.c_str(), Vector2{775, 636}, 18, 1, gold);
+
         EndDrawing();
     }
+
+    if (font.texture.id != GetFontDefault().texture.id) {
+        UnloadFont(font);
+    }
     CloseWindow();
+    return 0;
 }
